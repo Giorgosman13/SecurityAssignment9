@@ -1,0 +1,27 @@
+Buffer overflow exploitation
+
+Students : Giorgos Vassalos 2022030052
+           Asterios Agiannis 2022030164
+
+This is a task for which we need to exploit a buffer overflow in c in a way which we are able to use commands freely outside the app.
+
+In the first app : ./Greeter 
+It is the simplest app to crack open since there is no real protection for what is inputed on the buffer. We first found where the address of the name is using gdb debugger and writing :
+print Name 
+which prints the memory address of the Name array then we saw in the app what the distance of bytes between the return address and the buf is to add that amount of padding and creating our exploit. Especially useful was the NOOP \x90 for the padding. 
+
+To run the first exploit we run the command: 
+(python3 exploit_payload.py; cat) | ./Greeter
+
+Bypassing Data Execution Prevention 
+
+We first need to find the address of system, exit, /bin/sh we do that in gdb by writing b main for ./SecGreeter then run and then print(system), print exit, (find &system, +9999999, "/bin/sh")
+
+We find all the necessary addresses and then we write the exploit. We know that there are 44 bytes we need to pad to reach the return address these are due to the buf and 12 bytes for the frame pointer and compiler allignment. After that we can complete the exploit by making our exploit text being the padding then the system address, then the exit address and finally the bin address which results in us bypassing data execution prevention. 
+
+We run this code by typing on the terminal:
+(python3 exploit_payload_sec.py; cat) | ./SecGreeter
+
+Bypassing ASLR
+
+This exploit is by far the most difficult of them all however due to the help of the gdb debugger and the pwn library of python we are able to succeed. To do that we did a lot of trial and error as well as fine tuning for finding the system memory address which is not constant. 
